@@ -12,7 +12,7 @@ export default async function GlobalNotFound() {
       <header className="absolute inset-x-0 top-0 z-50">
         <div className="wrap flex h-24 items-center justify-between gap-6">
           <Link href={`/${locale}`} aria-label="Fansipan Group">
-            <Logo size="md" variant="dark" />
+            <Logo size="md" />
           </Link>
           <Link href={`/${locale}`} className="link-arrow">
             {locale === "en" ? "Back to home" : "Về trang chủ"}

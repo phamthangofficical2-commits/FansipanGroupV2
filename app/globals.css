@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────
-   FANSIPAN GROUP — design system v3.1
-   "Daylight record": cool paper, harbour-blue ink, one sun action.
+   FANSIPAN GROUP — design system v4.0
+   "Daylight record": cool paper, logo-blue ink, logo-red action.
    Photographs lead. Fraunces display over Source Serif 4 text.
    Flat colours only — no decorative gradients.
+
+   Palette is sampled from the brand files in /public/brand:
+   blue #0027ab, red #d90213, green #04773e.
+   The deep field is the same blue taken down, never black.
    ───────────────────────────────────────────────────────────── */
 
 :root {
@@ -18,40 +22,42 @@
   --font-display: var(--font-fraunces), var(--font-source-serif), Georgia, serif;
   --font-mono: var(--font-mono-fallback);
 
-  /* ink — harbour blue from the daylight site photographs */
-  --color-brand: #1e4066;
-  --color-brand-600: #173553;
-  --color-brand-700: #112945;
-  --color-brand-050: #eff6fc;
-  --color-brand-100: #dceaf6;
-  --color-brand-200: #c1d8ea;
+  /* brand — the royal blue of the logo, kept saturated for large headings */
+  --color-brand: #0b2ca8;
+  --color-brand-600: #08248c;
+  --color-brand-700: #061d70;
+  --color-brand-050: #eef2fe;
+  --color-brand-100: #dbe4fb;
+  --color-brand-200: #c2cff7;
 
-  /* deep field — still blue, never black */
-  --color-navy: #173b5e;
-  --color-navy-2: #1e486f;
-  --color-navy-3: #27567f;
+  /* deep field — the same blue taken down, still blue, never black */
+  --color-navy: #0a1f5c;
+  --color-navy-2: #102a70;
+  --color-navy-3: #17358a;
 
-  /* neutrals */
-  --color-ink: #182c46;
-  --color-ink-soft: #354861;
-  --color-muted: #5b6c81;
+  /* neutrals — cool and blue-leaning, so they sit under the logo */
+  --color-ink: #101f3d;
+  --color-ink-soft: #33456a;
+  --color-muted: #5b6c88;
 
   /* daylight paper fills */
-  --color-sky: #eff6fc;
-  --color-sky-2: #e4eff8;
-  --color-cloud: #f8fbfe;
-  --color-ice: #cfdeea;
-  --color-cyan: #d8eaf8;
+  --color-sky: #f1f5fe;
+  --color-sky-2: #e6ecfb;
+  --color-cloud: #f8faff;
+  --color-ice: #c7d2e8;
+  --color-cyan: #dbe4fa;
 
   /* rules (forms and tables only) */
-  --color-line: #d3e1ed;
+  --color-line: #d6def0;
 
-  /* functional */
-  --color-accent: #ff9e2c;
-  --color-accent-600: #f18b13;
-  --color-accent-700: #b45f00;
-  --color-danger: #b3261e;
-  --color-green: #2e7b58;
+  /* functional — the logo red carries every action, the logo green carries
+     confirmation. accent-soft is the same red lifted for dark fields. */
+  --color-accent: #d90b1b;
+  --color-accent-600: #b80816;
+  --color-accent-700: #8c0510;
+  --color-accent-soft: #ff9d92;
+  --color-danger: #b80816;
+  --color-green: #04763d;
 }
 
 /* ── base ─────────────────────────────────────────────────── */
@@ -70,7 +76,7 @@ body {
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-navy);
+  color: #ffffff;
 }
 
 :focus-visible {
@@ -139,7 +145,7 @@ button {
 
 /* kept for the admin panel only — never used on public pages */
 .grid-lines {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M96 .5H.5V96' fill='none' stroke='%23182c46' stroke-opacity='.08'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M96 .5H.5V96' fill='none' stroke='%23101f3d' stroke-opacity='.08'/%3E%3C/svg%3E");
 }
 
 .grid-lines-light {
@@ -193,10 +199,13 @@ button {
   letter-spacing: -0.01em;
 }
 
-.lead {
-  font-size: 1.125rem;
-  line-height: 1.65;
-  color: var(--color-ink-soft);
+/* Layered so the text-* utilities can re-colour it on dark fields. */
+@layer components {
+  .lead {
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--color-ink-soft);
+  }
 }
 
 .t-small {
@@ -279,7 +288,7 @@ button {
 
 .btn-primary {
   background: var(--color-accent);
-  color: var(--color-ink);
+  color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -316,7 +325,7 @@ button {
 }
 
 .btn-light:hover {
-  background: var(--color-accent);
+  background: var(--color-brand-050);
 }
 
 .btn-outline-light {
@@ -371,7 +380,7 @@ button {
 }
 
 .link-arrow-light:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-soft);
 }
 
 .link-arrow-light svg {
@@ -401,7 +410,7 @@ button {
 }
 
 .text-action-light:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-soft);
 }
 
 /* ── forms (lines allowed inside real fields) ─────────────── */
@@ -426,7 +435,7 @@ button {
 .select,
 .textarea {
   width: 100%;
-  border: 1px solid #cfc9bf;
+  border: 1px solid #c3cee6;
   border-radius: 0;
   background: #ffffff;
   color: var(--color-ink);
@@ -438,7 +447,7 @@ button {
 
 .input::placeholder,
 .textarea::placeholder {
-  color: #9a938a;
+  color: #8b99b4;
 }
 
 .input:hover,
@@ -452,7 +461,7 @@ button {
 .textarea:focus {
   border-color: var(--color-ink);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(31 43 77 / 0.1);
+  box-shadow: 0 0 0 3px rgb(11 44 168 / 0.12);
 }
 
 .input[aria-invalid="true"],
@@ -468,7 +477,7 @@ button {
 
 .select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236a7186' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236a7a9b' stroke-width='1.4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.9rem center;
   padding-right: 2.2rem;
@@ -742,7 +751,7 @@ button {
   transform: translateY(-72px);
   @apply px-4 py-2 text-[0.9rem] font-semibold;
   background: var(--color-accent);
-  color: var(--color-navy);
+  color: #ffffff;
   transition: transform 0.2s ease;
 }
 

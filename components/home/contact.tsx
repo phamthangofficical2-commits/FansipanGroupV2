@@ -60,7 +60,7 @@ export function ContactSection({ locale, site }: { locale: Locale; site: SiteDat
               <div>
                 <a
                   href={`tel:${site.contact.hotline}`}
-                  className="display-3 inline-flex items-center gap-2 leading-none text-white underline decoration-accent decoration-2 underline-offset-[10px] transition-colors hover:text-accent"
+                  className="display-3 inline-flex items-center gap-2 leading-none text-white underline decoration-accent-soft decoration-2 underline-offset-[10px] transition-colors hover:text-accent-soft"
                 >
                   {site.contact.hotlineDisplay}
                 </a>

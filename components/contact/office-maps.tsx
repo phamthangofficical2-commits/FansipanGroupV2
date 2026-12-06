@@ -66,7 +66,7 @@ export function OfficeMaps({
             className={cn(
               "min-h-11 border-b-2 pb-2 text-left text-[1rem] transition-colors",
               active === index
-                ? "border-accent text-ink"
+                ? "border-brand text-ink"
                 : "border-transparent text-muted hover:text-ink",
             )}
           >

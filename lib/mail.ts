@@ -44,31 +44,31 @@ function shell(title: string, rows: [string, string][], body?: string) {
     .map(
       ([label, value]) => `
       <tr>
-        <td style="padding:10px 0;vertical-align:top;width:150px;color:#3e526c;font-size:13px;border-bottom:1px solid #d3e1ed;">${escapeHtml(label)}</td>
-        <td style="padding:10px 0;vertical-align:top;color:#182c46;font-size:14px;border-bottom:1px solid #d3e1ed;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td>
+        <td style="padding:10px 0;vertical-align:top;width:150px;color:#33456a;font-size:13px;border-bottom:1px solid #d6def0;">${escapeHtml(label)}</td>
+        <td style="padding:10px 0;vertical-align:top;color:#101f3d;font-size:14px;border-bottom:1px solid #d6def0;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td>
       </tr>`,
     )
     .join("");
 
   return `
-  <div style="background:#eff6fc;padding:28px;font-family:Arial,Helvetica,sans-serif;">
-    <div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #d3e1ed;">
-      <div style="background:#1e4066;padding:22px 26px;">
+  <div style="background:#f1f5fe;padding:28px;font-family:Arial,Helvetica,sans-serif;">
+    <div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #d6def0;">
+      <div style="background:#0b2ca8;padding:22px 26px;">
         <div style="color:#fff;font-size:16px;font-weight:bold;letter-spacing:.06em;">FANSIPAN GROUP.,JSC</div>
-        <div style="color:#c1d8ea;font-size:11px;letter-spacing:.18em;margin-top:5px;text-transform:uppercase;">M&amp;E · HVAC · INDUSTRIAL SERVICES</div>
+        <div style="color:#c2cff7;font-size:11px;letter-spacing:.18em;margin-top:5px;text-transform:uppercase;">M&amp;E · HVAC · INDUSTRIAL SERVICES</div>
       </div>
-      <div style="height:4px;background:#ff9e2c;"></div>
+      <div style="height:4px;background:#d90b1b;"></div>
       <div style="padding:26px;">
-        <h1 style="margin:0 0 18px;color:#182c46;font-size:20px;line-height:1.3;">${escapeHtml(title)}</h1>
+        <h1 style="margin:0 0 18px;color:#101f3d;font-size:20px;line-height:1.3;">${escapeHtml(title)}</h1>
         <table style="width:100%;border-collapse:collapse;">${table}</table>
         ${
           body
-            ? `<div style="margin-top:22px;padding:16px 18px;background:#f8fbfe;border-left:3px solid #1e4066;color:#3e526c;font-size:14px;line-height:1.7;white-space:pre-wrap;">${escapeHtml(
+            ? `<div style="margin-top:22px;padding:16px 18px;background:#f8faff;border-left:3px solid #0b2ca8;color:#33456a;font-size:14px;line-height:1.7;white-space:pre-wrap;">${escapeHtml(
                 body,
               )}</div>`
             : ""
         }
-        <p style="margin:26px 0 0;color:#5b6c81;font-size:12px;">Email được gửi tự động từ website fansipan-group.vn.</p>
+        <p style="margin:26px 0 0;color:#5b6c88;font-size:12px;">Email được gửi tự động từ website fansipan-group.vn.</p>
       </div>
     </div>
   </div>`;

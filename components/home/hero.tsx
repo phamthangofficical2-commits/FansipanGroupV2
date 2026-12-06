@@ -55,7 +55,6 @@ export function Hero({
     <section className="relative isolate min-h-[640px] overflow-hidden bg-navy text-white lg:h-[100svh]">
       <div className="absolute inset-0" aria-hidden>
         <HeroCrossfade frames={frames} />
-        <div className="absolute inset-x-0 top-0 h-64 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.7),transparent)]" />
         <div className="absolute inset-x-0 bottom-0 h-[78%] bg-[linear-gradient(to_top,rgba(0,0,0,0.9),rgba(0,0,0,0.42)_55%,transparent_82%)]" />
       </div>
 

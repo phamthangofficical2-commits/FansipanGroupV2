@@ -71,7 +71,7 @@ export function ProjectsExplorer({
             className={cn(
               "inline-flex min-h-11 items-center border-b-2 pb-1 text-[1rem] transition-colors",
               active === "all"
-                ? "border-accent text-ink"
+                ? "border-brand text-ink"
                 : "border-transparent text-muted hover:text-ink",
             )}
           >
@@ -87,7 +87,7 @@ export function ProjectsExplorer({
               className={cn(
                 "inline-flex min-h-11 items-center border-b-2 pb-1 text-[1rem] transition-colors",
                 active === service.id
-                  ? "border-accent text-ink"
+                  ? "border-brand text-ink"
                   : "border-transparent text-muted hover:text-ink",
               )}
             >

@@ -100,7 +100,7 @@ export function JobsExplorer({ locale, jobs }: { locale: Locale; jobs: Job[] }) 
               className={cn(
                 "inline-flex min-h-11 items-center border-b-2 pb-1 text-[1rem] transition-colors",
                 status === item.id
-                  ? "border-accent text-ink"
+                  ? "border-brand text-ink"
                   : "border-transparent text-ink-soft hover:text-ink",
               )}
             >
@@ -118,7 +118,7 @@ export function JobsExplorer({ locale, jobs }: { locale: Locale; jobs: Job[] }) 
           className={cn(
             "inline-flex min-h-11 items-center border-b-2 pb-1 text-[1rem] transition-colors",
             department === "all"
-              ? "border-accent text-ink"
+              ? "border-brand text-ink"
               : "border-transparent text-ink-soft hover:text-ink",
           )}
         >
@@ -132,7 +132,7 @@ export function JobsExplorer({ locale, jobs }: { locale: Locale; jobs: Job[] }) 
             className={cn(
               "inline-flex min-h-11 items-center border-b-2 pb-1 text-[1rem] transition-colors",
               department === item
-                ? "border-accent text-ink"
+                ? "border-brand text-ink"
                 : "border-transparent text-ink-soft hover:text-ink",
             )}
           >

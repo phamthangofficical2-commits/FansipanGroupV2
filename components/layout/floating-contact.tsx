@@ -74,7 +74,7 @@ export function FloatingContact({ site, locale }: { site: SiteData; locale: Loca
       <a
         href={`tel:${site.contact.hotline}`}
         aria-label={locale === "vi" ? "Gọi điện 0913 339 190" : "Call 0913 339 190"}
-        className="group flex h-11 items-center gap-0 overflow-hidden bg-accent px-3 text-ink transition-all duration-300 hover:gap-2 hover:pr-4"
+        className="group flex h-11 items-center gap-0 overflow-hidden bg-accent px-3 text-white transition-all duration-300 hover:gap-2 hover:pr-4"
       >
         <span className="flex size-8 shrink-0 items-center justify-center bg-white/15">
           <Phone className="size-4" strokeWidth={2} />

@@ -120,14 +120,14 @@ export function AboutSection({ locale, site }: { locale: Locale; site: SiteData 
                   className="absolute inset-0 h-full w-full"
                   aria-hidden
                 >
-                  <rect x="64" y="70" width="120" height="86" stroke="#182C46" strokeWidth="1.4" />
-                  <rect x="226" y="128" width="108" height="76" stroke="#182C46" strokeWidth="1.4" />
-                  <path d="M184 113h42" stroke="#182C46" strokeWidth="1.4" />
+                  <rect x="64" y="70" width="120" height="86" stroke="#101F3D" strokeWidth="1.4" />
+                  <rect x="226" y="128" width="108" height="76" stroke="#101F3D" strokeWidth="1.4" />
+                  <path d="M184 113h42" stroke="#101F3D" strokeWidth="1.4" />
                   <path d="M64 70h120v86H64z" fill="none" />
-                  <path d="M96 70v86M64 113h120" stroke="#182C46" strokeWidth="0.6" opacity="0.5" />
-                  <path d="M256 128v76M226 166h108" stroke="#182C46" strokeWidth="0.6" opacity="0.5" />
-                  <circle cx="124" cy="113" r="5" fill="#FF9E2C" />
-                  <circle cx="286" cy="166" r="4" fill="#182C46" />
+                  <path d="M96 70v86M64 113h120" stroke="#101F3D" strokeWidth="0.6" opacity="0.5" />
+                  <path d="M256 128v76M226 166h108" stroke="#101F3D" strokeWidth="0.6" opacity="0.5" />
+                  <circle cx="124" cy="113" r="5" fill="#D90B1B" />
+                  <circle cx="286" cy="166" r="4" fill="#101F3D" />
                 </svg>
               </div>
               <p className="mt-4 text-[0.8125rem] leading-relaxed text-muted">

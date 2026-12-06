@@ -143,7 +143,7 @@ export function ServicesSection({
                         aria-hidden
                         className={cn(
                           "h-px w-8 shrink-0 self-center transition-colors",
-                          index === active ? "bg-accent" : "bg-white/25",
+                          index === active ? "bg-accent-soft" : "bg-white/25",
                         )}
                       />
                       <span className="display-3 leading-tight">
