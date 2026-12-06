@@ -68,6 +68,7 @@ export function Header({
     return pathname === full || pathname.startsWith(`${full}/`);
   };
 
+  // The bar stays short: four main pages, then one icon opens the rest.
   const links = [
     { label: t.nav.services, path: paths.services, key: "nav.services" },
     { label: t.nav.projects, path: paths.projects, key: "nav.projects" },
@@ -91,15 +92,22 @@ export function Header({
       ref={headerRef}
       className={cn(
         "absolute inset-x-0 top-0 z-50",
-        // The logo is always the original artwork, so the bar over the home
-        // photograph is paper, never a dark overlay. It also stays solid while
-        // the full menu is extended. The blur is dropped while the mobile
-        // drawer is open because backdrop-filter would become the containing
-        // block for the fixed drawer.
-        (onPhoto || expanded) && !menu && "border-b border-line bg-white/92 backdrop-blur",
+        // The home banner starts behind the header, so the header has no bar:
+        // a soft wash keeps the logo and links readable on the photograph.
+        // Other pages keep the light bar above their hero. The blur is dropped
+        // while the drawer is open because backdrop-filter would become the
+        // containing block for the fixed drawer.
+        !onPhoto && !menu && "border-b border-line bg-white/92 backdrop-blur",
       )}
     >
-      <div className="wrap flex h-24 items-center justify-between gap-6">
+      {onPhoto ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[linear-gradient(to_bottom,rgba(248,250,255,0.96),rgba(248,250,255,0.74)_46%,transparent)]"
+        />
+      ) : null}
+
+      <div className="wrap relative flex h-24 items-center justify-between gap-5">
         <Link
           href={home}
           aria-label={site.company.displayName}
@@ -110,14 +118,14 @@ export function Header({
 
         <nav
           aria-label={t.labels.menu}
-          className="hidden items-center gap-6 text-ink lg:flex"
+          className="hidden items-center gap-6 text-[0.95rem] text-ink lg:flex"
         >
           {links.map((item) => (
             <Link
               key={item.path}
               href={`/${locale}${item.path}`}
               className={cn(
-                "whitespace-nowrap text-[1rem] transition-opacity hover:opacity-60",
+                "whitespace-nowrap transition-opacity hover:opacity-60",
                 isActive(item.path) && "underline decoration-1 underline-offset-[6px]",
               )}
             >
@@ -160,10 +168,10 @@ export function Header({
             aria-expanded={expanded}
             aria-controls="site-menu-panel"
             className={cn(
-              "inline-flex size-11 items-center justify-center border text-ink transition-colors",
+              "inline-flex size-11 items-center justify-center border transition-colors",
               expanded
                 ? "border-ink bg-ink text-white hover:bg-navy"
-                : "border-line hover:border-ink",
+                : "border-line bg-white/70 text-ink hover:border-ink hover:bg-white",
             )}
           >
             {expanded ? (
@@ -186,96 +194,116 @@ export function Header({
       </div>
 
       {expanded ? (
-        <div
-          id="site-menu-panel"
-          className="absolute inset-x-0 top-full hidden border-b border-line bg-white shadow-[0_36px_70px_-50px_rgb(16_31_61/0.55)] lg:block"
-        >
-          <div className="wrap grid gap-12 py-12 lg:grid-cols-12">
-            <nav aria-label={t.labels.menu} className="lg:col-span-7">
-              <p className="num text-[0.62rem] uppercase tracking-[0.18em] text-muted">
-                {vi ? "Tất cả mục" : "All sections"}
-              </p>
-              <ul className="mt-5 grid gap-x-10 sm:grid-cols-2">
-                {allLinks.map((item, index) => (
-                  <li key={item.key}>
-                    <Link
-                      href={`/${locale}${item.path}`}
-                      onClick={() => setExpanded(false)}
-                      className="group flex items-baseline gap-4 border-t border-line py-3.5"
-                    >
-                      <span className="num text-[0.62rem] text-muted">
-                        0{index + 1}
-                      </span>
-                      <span
-                        className={cn(
-                          "display-4 transition-colors group-hover:text-brand",
-                          isActive(item.path) ? "text-brand" : "text-ink",
-                        )}
+        <>
+          {/* Inside the banner: dim the photo, then float the full list over it
+              instead of stacking another full-width section under the bar. */}
+          <div
+            aria-hidden
+            onClick={() => setExpanded(false)}
+            className="fixed inset-0 -z-10 hidden bg-navy/35 lg:block"
+          />
+          <div
+            id="site-menu-panel"
+            className="absolute inset-x-0 top-full hidden lg:block"
+          >
+            <div className="wrap pt-2">
+              <div className="max-h-[calc(100svh-8.5rem)] overflow-y-auto border border-line bg-white shadow-[0_44px_90px_-54px_rgba(6,15,40,0.75)]">
+                <div className="grid gap-10 px-8 py-8 lg:grid-cols-12">
+                  <nav aria-label={t.labels.menu} className="lg:col-span-7">
+                    <p className="num text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+                      {vi ? "Tất cả mục" : "All sections"}
+                    </p>
+                    <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+                      {allLinks.map((item, index) => (
+                        <li key={item.key}>
+                          <Link
+                            href={`/${locale}${item.path}`}
+                            onClick={() => setExpanded(false)}
+                            className="group flex items-baseline gap-3 border-t border-line py-3"
+                          >
+                            <span className="num text-[0.6rem] text-muted">
+                              0{index + 1}
+                            </span>
+                            <span
+                              className={cn(
+                                "display-4 transition-colors group-hover:text-brand",
+                                isActive(item.path) ? "text-brand" : "text-ink",
+                              )}
+                            >
+                              <EditableText
+                                k={item.key}
+                                defaultText={item.label}
+                                as="span"
+                              />
+                            </span>
+                            <ArrowUpRight className="ml-auto size-4 shrink-0 self-center text-brand opacity-0 transition-opacity group-hover:opacity-100" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+
+                  <div className="lg:col-span-4 lg:col-start-9">
+                    <p className="num text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+                      {vi ? "Liên hệ trực tiếp" : "Direct contact"}
+                    </p>
+                    <div className="mt-4 space-y-2.5">
+                      <a href={`tel:${site.contact.hotline}`} className="block">
+                        <span className="block text-[0.72rem] text-muted">
+                          Hotline
+                        </span>
+                        <span className="num display-4 text-ink transition-colors hover:text-brand">
+                          {site.contact.hotlineDisplay}
+                        </span>
+                      </a>
+                      <a
+                        href={`mailto:${site.contact.email}`}
+                        className="block break-all text-[0.9rem] text-ink-soft transition-colors hover:text-ink"
+                      >
+                        {site.contact.email}
+                      </a>
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap gap-2.5">
+                      <Link
+                        href={`/${locale}${paths.contact}#quote`}
+                        onClick={() => setExpanded(false)}
+                        className="btn btn-primary btn-sm"
                       >
                         <EditableText
-                          k={item.key}
-                          defaultText={item.label}
+                          k="nav.quote"
+                          defaultText={t.actions.quote}
                           as="span"
                         />
-                      </span>
-                      <ArrowUpRight className="ml-auto size-4 shrink-0 self-center text-brand opacity-0 transition-opacity group-hover:opacity-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+                      </Link>
+                      <Link
+                        href={`/${locale}${paths.profile}`}
+                        onClick={() => setExpanded(false)}
+                        className="btn btn-outline btn-sm"
+                      >
+                        {t.nav.profile}
+                      </Link>
+                    </div>
 
-            <div className="lg:col-span-4 lg:col-start-9">
-              <p className="num text-[0.62rem] uppercase tracking-[0.18em] text-muted">
-                {vi ? "Liên hệ trực tiếp" : "Direct contact"}
-              </p>
-              <div className="mt-5 space-y-3">
-                <a href={`tel:${site.contact.hotline}`} className="block">
-                  <span className="block text-[0.75rem] text-muted">
-                    Hotline
-                  </span>
-                  <span className="num display-4 text-ink transition-colors hover:text-brand">
-                    {site.contact.hotlineDisplay}
-                  </span>
-                </a>
-                <a
-                  href={`mailto:${site.contact.email}`}
-                  className="block break-all text-[0.95rem] text-ink-soft transition-colors hover:text-ink"
-                >
-                  {site.contact.email}
-                </a>
-              </div>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  href={`/${locale}${paths.contact}#quote`}
-                  onClick={() => setExpanded(false)}
-                  className="btn btn-primary btn-sm"
-                >
-                  <EditableText k="nav.quote" defaultText={t.actions.quote} as="span" />
-                </Link>
-                <Link
-                  href={`/${locale}${paths.profile}`}
-                  onClick={() => setExpanded(false)}
-                  className="btn btn-outline btn-sm"
-                >
-                  {t.nav.profile}
-                </Link>
-              </div>
-
-              <div className="mt-8 space-y-3 border-t border-line pt-5">
-                {site.offices.map((office) => (
-                  <p key={office.id} className="text-[0.82rem] leading-relaxed text-muted">
-                    <span className="block text-[0.82rem] text-ink">
-                      {office.name[locale]}
-                    </span>
-                    {office.address[locale]}
-                  </p>
-                ))}
+                    <div className="mt-6 space-y-2.5 border-t border-line pt-4">
+                      {site.offices.map((office) => (
+                        <p
+                          key={office.id}
+                          className="text-[0.78rem] leading-relaxed text-muted"
+                        >
+                          <span className="block text-[0.78rem] text-ink">
+                            {office.name[locale]}
+                          </span>
+                          {office.address[locale]}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </>
       ) : null}
 
       {menu ? (
@@ -296,7 +324,7 @@ export function Header({
 
           <nav
             aria-label={t.labels.menu}
-            className="wrap flex flex-1 flex-col justify-center gap-2 overflow-y-auto py-8"
+            className="wrap flex min-h-0 flex-1 flex-col justify-center gap-2 overflow-y-auto py-8"
           >
             {allLinks.map((item) => (
               <Link

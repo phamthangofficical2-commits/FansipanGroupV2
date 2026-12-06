@@ -1,5 +1,22 @@
 [
   {
+    "id": "hero-fansipan",
+    "title": { "vi": "Fansipan — vươn tới tầm cao", "en": "Fansipan — reaching higher" },
+    "subtitle": {
+      "vi": "Cơ điện, HVAC và bảo trì hệ thống cho nhà máy và khu công nghiệp.",
+      "en": "M&E, HVAC and system maintenance for factories and industrial parks."
+    },
+    "image": "/images/hero-fansipan.jpg",
+    "alt": {
+      "vi": "Đỉnh Fansipan nhìn từ trên cao, lá cờ đỏ giữa biển mây",
+      "en": "The Fansipan summit above the clouds, with the red flag in the centre"
+    },
+    "href": "/vi/lien-he#quote",
+    "ctaLabel": { "vi": "Yêu cầu khảo sát", "en": "Request a survey" },
+    "order": 1,
+    "visible": true
+  },
+  {
     "id": "hero-cooling",
     "title": { "vi": "Hệ thống tháp giải nhiệt", "en": "Cooling tower systems" },
     "subtitle": {
@@ -13,8 +30,8 @@
     },
     "href": "/vi/lien-he#quote",
     "ctaLabel": { "vi": "Yêu cầu khảo sát", "en": "Request a survey" },
-    "order": 1,
-    "visible": true
+    "order": 2,
+    "visible": false
   },
   {
     "id": "hero-pullman",
@@ -30,8 +47,8 @@
     },
     "href": "/vi/du-an",
     "ctaLabel": { "vi": "Xem dự án", "en": "View project" },
-    "order": 2,
-    "visible": true
+    "order": 3,
+    "visible": false
   },
   {
     "id": "hero-plant",
@@ -47,7 +64,7 @@
     },
     "href": "/vi/du-an",
     "ctaLabel": { "vi": "Xem dự án", "en": "View project" },
-    "order": 3,
-    "visible": true
+    "order": 4,
+    "visible": false
   }
 ]
