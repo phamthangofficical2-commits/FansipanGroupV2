@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/reveal";
 import { Editable } from "@/components/editor/editable";
+import { EditableImage } from "@/components/editor/editable-image";
 import { paths, type Locale } from "@/lib/i18n";
 import type { Job } from "@/lib/types";
 
@@ -55,6 +56,23 @@ export function CareersTeaser({ locale, jobs }: { locale: Locale; jobs: Job[] })
               <Editable k="home.careers.cta" locale={locale} fallback={c.cta} as="span" />
               <ArrowRight className="size-4" />
             </Link>
+          </Reveal>
+
+          <Reveal delay={240}>
+            <div className="relative mt-10 aspect-[16/9] overflow-hidden bg-sky">
+              <EditableImage
+                k="home.careers.image"
+                src="/images/careers/technicians.jpg"
+                alt={
+                  locale === "vi"
+                    ? "Kỹ thuật viên Fansipan Group đo kiểm hệ thống lạnh"
+                    : "Fansipan Group technician testing a refrigeration system"
+                }
+                fill
+                sizes="(min-width: 1024px) 42vw, 100vw"
+                className="object-cover"
+              />
+            </div>
           </Reveal>
         </div>
 

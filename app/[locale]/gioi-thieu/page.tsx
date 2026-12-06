@@ -158,6 +158,17 @@ export default async function AboutPage({
         intro={
           <Editable k="about.hero.intro" locale={locale} fallback={c.intro} as="span" multiline />
         }
+        image="/images/about/cooling.jpg"
+        imageAlt={
+          locale === "vi"
+            ? "Hệ thống tháp giải nhiệt tại công trình"
+            : "Cooling tower system at a facility"
+        }
+        imageCaption={
+          locale === "vi"
+            ? "Hệ thống tháp giải nhiệt trong một dự án công nghiệp."
+            : "A cooling tower system in an industrial project."
+        }
         breadcrumb={[
           { label: t.nav.home, href: `/${locale}` },
           { label: t.nav.about },

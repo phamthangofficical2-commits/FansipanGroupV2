@@ -106,7 +106,7 @@ export default async function HomePage({
       case "leadership":
         return <LeadershipSection key={id} locale={locale} />;
       case "facilities":
-        return <FacilitiesSection key={id} locale={locale} />;
+        return <FacilitiesSection key={id} locale={locale} site={site} />;
       case "testimonials":
         return <TestimonialsSection key={id} locale={locale} />;
       case "faq":

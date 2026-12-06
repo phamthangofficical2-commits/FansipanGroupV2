@@ -80,6 +80,17 @@ export default async function ServicesPage({
         locale={locale}
         title={c.title}
         intro={c.intro}
+        image="/images/services/hvac.jpg"
+        imageAlt={
+          locale === "vi"
+            ? "Cụm điều hòa rooftop tại công trình"
+            : "Rooftop HVAC units at a facility"
+        }
+        imageCaption={
+          locale === "vi"
+            ? "Cụm điều hòa rooftop trong một dự án HVAC."
+            : "Rooftop HVAC units in an installed project."
+        }
         breadcrumb={[
           { label: t.nav.home, href: `/${locale}` },
           { label: t.nav.services },

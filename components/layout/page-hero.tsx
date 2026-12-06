@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,9 @@ export function PageHero({
   titleClassName,
   breadcrumb,
   children,
+  image,
+  imageAlt,
+  imageCaption,
   tone = "light",
 }: {
   locale: Locale;
@@ -20,6 +24,9 @@ export function PageHero({
   titleClassName?: string;
   breadcrumb: { label: string; href?: string }[];
   children?: ReactNode;
+  image?: string;
+  imageAlt?: string;
+  imageCaption?: string;
   tone?: "light" | "dark";
 }) {
   const dark = tone === "dark";
@@ -57,15 +64,62 @@ export function PageHero({
           </ol>
         </nav>
 
-        <h1 className={cn("display-1 mt-10 max-w-5xl", titleClassName)}>{title}</h1>
+        <div
+          className={cn(
+            image && "mt-10 grid items-end gap-10 lg:grid-cols-12 lg:gap-12",
+          )}
+        >
+          <div className={cn(image && "lg:col-span-7")}>
+            <h1
+              className={cn(
+                "display-1 max-w-5xl",
+                !image && "mt-10",
+                titleClassName,
+              )}
+            >
+              {title}
+            </h1>
 
-        {intro ? (
-          <p className={cn("lead mt-7 max-w-2xl", dark && "text-white/70", introClassName)}>
-            {intro}
-          </p>
-        ) : null}
+            {intro ? (
+              <p
+                className={cn(
+                  "lead mt-7 max-w-2xl",
+                  dark && "text-white/70",
+                  introClassName,
+                )}
+              >
+                {intro}
+              </p>
+            ) : null}
 
-        {children ? <div className="mt-10">{children}</div> : null}
+            {children ? <div className="mt-10">{children}</div> : null}
+          </div>
+
+          {image ? (
+            <figure className="lg:col-span-5">
+              <div className="relative aspect-[16/10] overflow-hidden bg-sky lg:aspect-[4/5]">
+                <Image
+                  src={image}
+                  alt={imageAlt ?? ""}
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  priority
+                  className="object-cover"
+                />
+              </div>
+              {imageCaption ? (
+                <figcaption
+                  className={cn(
+                    "mt-3 text-[0.8125rem] leading-relaxed",
+                    dark ? "text-white/60" : "text-muted",
+                  )}
+                >
+                  {imageCaption}
+                </figcaption>
+              ) : null}
+            </figure>
+          ) : null}
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle, User } from "@/components/ui/icons";
+import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { EditableImage } from "@/components/editor/editable-image";
 import { paths, type Locale } from "@/lib/i18n";
 import type { SiteData } from "@/lib/types";
 
@@ -9,61 +10,146 @@ const pending = {
   en: "Content is being updated.",
 };
 
-function PendingCard({ label, locale }: { label: string; locale: Locale }) {
+function Caption({ label, note }: { label: string; note?: string }) {
   return (
-    <div className="border border-dashed border-line bg-cloud p-6">
-      <p className="num text-[0.6rem] uppercase tracking-[0.16em] text-muted/50">{label}</p>
-      <p className="mt-3 text-[0.82rem] text-muted">{pending[locale]}</p>
-      <div className="mt-5 h-px w-8 bg-brand/40" aria-hidden />
-    </div>
+    <figcaption className="mt-3 flex items-baseline justify-between gap-4 text-[0.8125rem]">
+      <span className="text-ink-soft">{label}</span>
+      {note ? <span className="shrink-0 text-muted">{note}</span> : null}
+    </figcaption>
   );
 }
 
 export function StorySection({ locale }: { locale: Locale }) {
+  const vi = locale === "vi";
+  const frames = [
+    {
+      src: "/images/about/cooling.jpg",
+      alt: vi ? "Hệ thống tháp giải nhiệt công nghiệp" : "Industrial cooling tower system",
+      label: vi ? "Hệ thống lạnh công nghiệp" : "Industrial cooling",
+    },
+    {
+      src: "/images/projects/nha-may-giay-an-hoa.jpg",
+      alt: vi ? "Dây chuyền nhà máy Giấy An Hòa" : "An Hoa paper mill line",
+      label: vi ? "Cơ điện nhà máy" : "Plant M&E",
+    },
+    {
+      src: "/images/about/systems.jpg",
+      alt: vi ? "Kỹ sư vận hành tại tủ điện" : "Engineer working on a switchboard",
+      label: vi ? "Đội ngũ kỹ thuật" : "Engineering team",
+    },
+  ];
+
   return (
     <section className="bg-white py-20 lg:py-28">
       <div className="wrap">
         <SectionHeading
-          label={locale === "vi" ? "Câu chuyện hình thành" : "Our story"}
-          title={
-            locale === "vi"
-              ? "Một chặng đường được viết bằng công trình."
-              : "A journey written in projects."
+          label={vi ? "Câu chuyện hình thành" : "Our story"}
+          title={vi ? "Một chặng đường được viết bằng công trình." : "A journey written in projects."}
+          intro={
+            vi
+              ? "Từ Hà Nội, Hưng Yên, Hải Phòng đến Thanh Hóa — mỗi công trình là một mốc trên chặng đường."
+              : "From Hanoi and Hung Yen to Hai Phong and Thanh Hoa — every project is a milestone."
           }
-          intro={pending[locale]}
+          action={
+            <Link href={`/${locale}${paths.about}`} className="link-arrow">
+              {vi ? "Xem câu chuyện" : "Read our story"}
+              <ArrowRight className="size-4" />
+            </Link>
+          }
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {[1, 2, 3].map((index) => (
-            <PendingCard key={index} label={`0${index}`} locale={locale} />
+
+        <div className="mt-12 grid gap-6 sm:grid-cols-3">
+          {frames.map((frame, index) => (
+            <figure key={frame.src} className="group">
+              <div className="relative aspect-[4/5] overflow-hidden bg-sky">
+                <EditableImage
+                  k={`home.story.image.${index + 1}`}
+                  src={frame.src}
+                  alt={frame.alt}
+                  fill
+                  sizes="(min-width: 640px) 33vw, 100vw"
+                  className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+              <Caption label={frame.label} note={`0${index + 1}`} />
+            </figure>
           ))}
         </div>
+
+        <p className="mt-8 max-w-xl text-[0.8125rem] leading-relaxed text-muted">
+          {pending[locale]}
+        </p>
       </div>
     </section>
   );
 }
 
 export function CertificationsSection({ locale }: { locale: Locale }) {
+  const vi = locale === "vi";
+  const works = [
+    {
+      src: "/images/projects/nha-may-giay-an-hoa.jpg",
+      name: "Nhà máy Giấy An Hòa",
+      alt: vi ? "Dây chuyền sản xuất tại Nhà máy Giấy An Hòa" : "Production line at An Hoa paper mill",
+    },
+    {
+      src: "/images/projects/hoa-phat-phoi-thep.jpg",
+      name: "Nhà máy Phôi thép Hòa Phát",
+      alt: vi ? "Nhà máy Phôi thép Hòa Phát" : "Hoa Phat steel billet plant",
+    },
+    {
+      src: "/images/projects/nha-may-panasonic.jpg",
+      name: "Nhà máy Panasonic",
+      alt: vi ? "Nhà máy Panasonic" : "Panasonic factory",
+    },
+    {
+      src: "/images/projects/vaeco-noi-bai.jpg",
+      name: "VAECO Nội Bài",
+      alt: vi ? "Kỹ thuật viên VAECO tại Nội Bài" : "VAECO technician at Noi Bai",
+    },
+  ];
+
   return (
     <section className="bg-cloud py-20 lg:py-28">
       <div className="wrap">
         <SectionHeading
-          label={locale === "vi" ? "Chứng chỉ & giải thưởng" : "Certifications & awards"}
+          label={vi ? "Chứng chỉ & giải thưởng" : "Certifications & awards"}
           title={
-            locale === "vi"
+            vi
               ? "Minh chứng cho chất lượng và trách nhiệm."
               : "Evidence of quality and responsibility."
           }
-          intro={pending[locale]}
+          intro={
+            vi
+              ? "Hồ sơ chứng chỉ đang được cập nhật. Những công trình dưới đây là minh chứng cho năng lực đã triển khai."
+              : "Certification records are being updated. The projects below evidence the capability we have delivered."
+          }
+          action={
+            <Link href={`/${locale}${paths.profile}`} className="link-arrow">
+              {vi ? "Xem hồ sơ năng lực" : "View company profile"}
+              <ArrowRight className="size-4" />
+            </Link>
+          }
         />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((index) => (
-            <div key={index} className="border border-line bg-white p-6">
-              <CheckCircle className="size-6 text-brand/50" strokeWidth={1.4} />
-              <p className="num mt-4 text-[0.6rem] uppercase tracking-[0.16em] text-muted/50">
-                {locale === "vi" ? "Đang cập nhật" : "To be updated"}
-              </p>
-              <div className="mt-5 h-px w-8 bg-brand/40" aria-hidden />
-            </div>
+
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {works.map((work, index) => (
+            <figure key={work.src} className="group">
+              <div className="relative aspect-[4/5] overflow-hidden bg-sky">
+                <EditableImage
+                  k={`home.certifications.image.${index + 1}`}
+                  src={work.src}
+                  alt={work.alt}
+                  fill
+                  sizes="(min-width: 1024px) 24vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+                />
+                <span className="absolute left-0 top-0 bg-white/95 px-2.5 py-1.5 text-[0.62rem] uppercase tracking-[0.14em] text-muted">
+                  {vi ? "Đang cập nhật" : "Updating"}
+                </span>
+              </div>
+              <Caption label={work.name} />
+            </figure>
           ))}
         </div>
       </div>
@@ -72,56 +158,145 @@ export function CertificationsSection({ locale }: { locale: Locale }) {
 }
 
 export function LeadershipSection({ locale }: { locale: Locale }) {
+  const vi = locale === "vi";
+
   return (
     <section className="bg-white py-20 lg:py-28">
       <div className="wrap">
         <SectionHeading
-          label={locale === "vi" ? "Ban lãnh đạo" : "Leadership"}
-          title={
-            locale === "vi" ? "Những người dẫn dắt đội ngũ." : "The people leading the team."
+          label={vi ? "Ban lãnh đạo" : "Leadership"}
+          title={vi ? "Những người dẫn dắt đội ngũ." : "The people leading the team."}
+          intro={
+            vi
+              ? "Đội ngũ kỹ sư và chuyên gia vận hành trực tiếp tại công trình, từ khảo sát đến bàn giao."
+              : "Engineers and specialists work directly on site, from survey to handover."
           }
-          intro={pending[locale]}
         />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((index) => (
-            <div key={index} className="border border-line bg-cloud">
-              <div className="flex aspect-[4/5] items-center justify-center bg-sky/60">
-                <User className="size-10 text-brand/25" strokeWidth={1} />
-              </div>
-              <div className="border-t border-line bg-white p-5">
-                <p className="num text-[0.6rem] uppercase tracking-[0.16em] text-muted/50">
-                  {pending[locale]}
-                </p>
-              </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-12">
+          <figure className="group lg:col-span-7">
+            <div className="relative aspect-[16/10] overflow-hidden bg-sky">
+              <EditableImage
+                k="home.leadership.image.1"
+                src="/images/about/systems.jpg"
+                alt={
+                  vi
+                    ? "Kỹ sư vận hành kiểm tra tủ điện trung tâm"
+                    : "Engineer inspecting a main switchboard"
+                }
+                fill
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+              />
             </div>
-          ))}
+            <Caption
+              label={vi ? "Vận hành và kiểm tra hệ thống điện" : "Operating and testing electrical systems"}
+            />
+          </figure>
+
+          <figure className="group lg:col-span-5">
+            <div className="relative aspect-[16/10] overflow-hidden bg-sky lg:aspect-[4/5]">
+              <EditableImage
+                k="home.leadership.image.2"
+                src="/images/about/team.jpg"
+                alt={
+                  vi
+                    ? "Kỹ thuật viên đo kiểm hệ thống lạnh"
+                    : "Technician measuring a refrigeration system"
+                }
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+            <Caption label={vi ? "Đo kiểm hệ thống lạnh" : "Refrigeration system testing"} />
+          </figure>
         </div>
+
+        <p className="mt-8 max-w-xl text-[0.8125rem] leading-relaxed text-muted">
+          {vi
+            ? "Hồ sơ ban lãnh đạo đang được cập nhật."
+            : "Leadership profiles are being updated."}
+        </p>
       </div>
     </section>
   );
 }
 
-export function FacilitiesSection({ locale }: { locale: Locale }) {
+export function FacilitiesSection({
+  locale,
+  site,
+}: {
+  locale: Locale;
+  site: SiteData;
+}) {
+  const vi = locale === "vi";
+
   return (
     <section className="bg-cloud py-20 lg:py-28">
       <div className="wrap">
         <SectionHeading
-          label={locale === "vi" ? "Cơ sở vật chất" : "Facilities"}
+          label={vi ? "Cơ sở vật chất" : "Facilities"}
           title={
-            locale === "vi"
+            vi
               ? "Văn phòng và nhà xưởng trên hai địa điểm."
               : "Office and factory across two locations."
           }
-          intro={pending[locale]}
+          intro={
+            vi
+              ? "Văn phòng giao dịch tại Hà Nội và nhà xưởng tại Hưng Yên, phục vụ khảo sát, chế tạo và bảo trì."
+              : "A Hanoi office and a Hung Yen factory for survey, fabrication and maintenance."
+          }
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {[1, 2].map((index) => (
-            <div key={index} className="aspect-[16/10] border border-dashed border-line bg-white p-6">
-              <p className="num text-[0.6rem] uppercase tracking-[0.16em] text-muted/50">
-                0{index} — {pending[locale]}
-              </p>
+
+        <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <div className="relative aspect-[16/10] overflow-hidden bg-sky">
+              <EditableImage
+                k="home.facilities.image"
+                src="/images/careers/panel.jpg"
+                alt={
+                  vi
+                    ? "Thiết bị và xưởng kỹ thuật của Fansipan Group"
+                    : "Fansipan Group workshop equipment"
+                }
+                fill
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                className="object-cover"
+              />
             </div>
-          ))}
+            <p className="mt-3 text-[0.75rem] leading-relaxed text-muted">
+              {vi
+                ? "Hình ảnh minh họa thiết bị và xưởng kỹ thuật."
+                : "Illustrative image of workshop equipment."}
+            </p>
+          </div>
+
+          <div className="lg:col-span-5">
+            {site.offices.map((office) => (
+              <a
+                key={office.id}
+                href={office.mapUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="group block border-t border-line py-6 first:border-t-0 first:pt-0"
+              >
+                <p className="num text-[0.62rem] uppercase tracking-[0.16em] text-muted">
+                  {office.kind[locale]}
+                </p>
+                <p className="mt-2 display-4 text-ink transition-colors group-hover:text-brand">
+                  {office.name[locale]}
+                </p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">
+                  {office.address[locale]}
+                </p>
+                <span className="mt-3 inline-flex items-center gap-2 text-[0.8125rem] text-brand">
+                  {vi ? "Xem bản đồ" : "View map"}
+                  <ArrowUpRight className="size-3.5" />
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -129,25 +304,46 @@ export function FacilitiesSection({ locale }: { locale: Locale }) {
 }
 
 export function TestimonialsSection({ locale }: { locale: Locale }) {
+  const vi = locale === "vi";
+
   return (
     <section className="bg-white py-20 lg:py-28">
-      <div className="wrap">
-        <SectionHeading
-          label={locale === "vi" ? "Cảm nhận khách hàng" : "Testimonials"}
-          title={
-            locale === "vi" ? "Chia sẻ từ những người đồng hành." : "Words from our partners."
-          }
-          intro={pending[locale]}
-        />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {[1, 2, 3].map((index) => (
-            <div key={index} className="border border-line bg-cloud p-6">
-              <span className="font-display text-[2.6rem] font-bold leading-none text-brand/30" aria-hidden>
-                “
-              </span>
-              <p className="mt-2 text-[0.85rem] leading-relaxed text-muted">{pending[locale]}</p>
-            </div>
-          ))}
+      <div className="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
+        <figure className="group lg:col-span-5">
+          <div className="relative aspect-[16/10] overflow-hidden bg-sky lg:aspect-[4/5]">
+            <EditableImage
+              k="home.testimonials.image"
+              src="/images/projects/pullman-ha-noi.jpg"
+              alt={vi ? "Công trình Khách sạn Pullman Hà Nội" : "Pullman Hanoi hotel project"}
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+          <Caption label={vi ? "Khách sạn Pullman Hà Nội" : "Pullman Hanoi hotel"} />
+        </figure>
+
+        <div className="lg:col-span-6 lg:col-start-7">
+          <h2 className="font-display text-[0.95rem] font-medium text-muted">
+            {vi ? "Cảm nhận khách hàng" : "Testimonials"}
+          </h2>
+          <blockquote className="mt-6 display-2 text-ink">
+            {vi
+              ? "“Một hệ thống tốt là hệ thống vận hành ổn định, tiết kiệm và không cần khách hàng phải nghĩ tới.”"
+              : "“A good system runs quietly — stable, efficient, and out of the client’s way.”"}
+          </blockquote>
+          <p className="mt-6 text-[0.95rem] text-ink-soft">Fansipan Group</p>
+
+          <p className="mt-8 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-muted">
+            {vi
+              ? "Cảm nhận từ khách hàng đang được cập nhật."
+              : "Client testimonials are being updated."}
+          </p>
+
+          <Link href={`/${locale}${paths.projects}`} className="link-arrow mt-6">
+            {vi ? "Xem công trình đã bàn giao" : "View delivered projects"}
+            <ArrowRight className="size-4" />
+          </Link>
         </div>
       </div>
     </section>
