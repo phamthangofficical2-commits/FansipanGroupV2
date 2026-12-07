@@ -40,7 +40,7 @@ export async function ClientsStrip({
   if (compact) {
     return (
       <section className="bg-white py-12">
-        <div className="wrap flex flex-wrap items-baseline gap-x-9 gap-y-3">
+        <div className="wrap flex flex-wrap items-center gap-x-9 gap-y-4">
           <p className="text-[0.8125rem] text-muted">
             <Editable
               k="clients.heading"
@@ -49,23 +49,38 @@ export async function ClientsStrip({
               as="span"
             />
           </p>
-          {items.map((item) =>
-            item.url ? (
+          {items.map((item) => {
+            const content =
+              site.clients.showLogos && item.logo ? (
+                <Image
+                  src={item.logo}
+                  alt={item.name}
+                  width={120}
+                  height={36}
+                  className="h-7 w-auto object-contain opacity-85 transition-opacity hover:opacity-100"
+                />
+              ) : (
+                <span className="text-[1rem] text-ink/75 transition-colors hover:text-ink">
+                  {item.name}
+                </span>
+              );
+
+            return item.url ? (
               <a
                 key={item.name}
                 href={item.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-[1rem] text-ink/75 transition-colors hover:text-ink"
+                className="inline-flex items-center"
               >
-                {item.name}
+                {content}
               </a>
             ) : (
-              <p key={item.name} className="text-[1rem] text-ink/75">
-                {item.name}
-              </p>
-            ),
-          )}
+              <div key={item.name} className="inline-flex items-center">
+                {content}
+              </div>
+            );
+          })}
         </div>
       </section>
     );
@@ -95,15 +110,9 @@ export async function ClientsStrip({
         </div>
         <div className="lg:col-span-8 lg:col-start-5">
           <ul className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3">
-            {items.map((item, index) => (
-              <li
-                key={item.name}
-                className={cn(
-                  "display-4 text-ink",
-                  index % 2 === 1 && "sm:pl-6",
-                )}
-              >
-                {site.clients.showLogos && item.logo ? (
+            {items.map((item, index) => {
+              const inner =
+                site.clients.showLogos && item.logo ? (
                   <div className="relative h-10 w-32">
                     <Image
                       src={item.logo}
@@ -112,20 +121,33 @@ export async function ClientsStrip({
                       className="object-contain object-left"
                     />
                   </div>
-                ) : item.url ? (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="transition-colors hover:text-brand"
-                  >
-                    {item.name}
-                  </a>
                 ) : (
                   item.name
-                )}
-              </li>
-            ))}
+                );
+
+              return (
+                <li
+                  key={item.name}
+                  className={cn(
+                    "display-4 text-ink",
+                    index % 2 === 1 && "sm:pl-6",
+                  )}
+                >
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-block transition-colors hover:text-brand"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    inner
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
