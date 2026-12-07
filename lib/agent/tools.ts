@@ -1,4 +1,6 @@
 import "server-only";
+import { promises as fs } from "fs";
+import path from "path";
 import { revalidatePath } from "next/cache";
 import { getAnalyticsSummary } from "@/lib/analytics";
 import {
@@ -41,7 +43,7 @@ import {
 } from "@/lib/content";
 import { collections, getDb } from "@/lib/db";
 import { categorizeText, keywordTags } from "@/lib/import";
-import { deleteCv } from "@/lib/storage";
+import { deleteCv, savePublicUpload } from "@/lib/storage";
 import type {
   Article,
   ArticleCategory,
@@ -407,11 +409,34 @@ export const AGENT_TOOLS: DeepSIToolDef[] = [
     note: LOC_SCHEMA,
   }, ["id"]),
 
-  /* ── Media & OCR ── */
-  tool("list_uploaded_media", "Liệt kê các file ảnh và tài liệu đã upload trong thư viện MongoDB (kèm URL /api/media/... để chèn vào bài viết/dự án/banner).", {
-    folder: { type: "string", description: "Tuỳ chọn lọc theo folder: editor, news, projects, banners, partners, capabilities, documents." },
-    limit: { type: "number" },
-  }),
+  /* ── Media, Web Images & OCR ── */
+  tool(
+    "list_uploaded_media",
+    "Liệt kê cả ảnh/tài liệu đã upload trong MongoDB (/api/media/...) VÀ các ảnh sẵn có trong thư mục static của website (/images/news/..., /images/projects/..., /images/about/..., /images/services/...).",
+    {
+      folder: { type: "string", description: "Tuỳ chọn lọc theo folder: editor, news, projects, banners, partners, capabilities, documents, about, services, careers." },
+      limit: { type: "number" },
+    },
+  ),
+  tool(
+    "search_web_images",
+    "Tìm kiếm hình ảnh thực tế từ internet (Openverse & Wikimedia Commons) theo từ khóa tiếng Anh hoặc tiếng Việt để chèn trực tiếp URL https://... vào bài blog/tin tức/dự án/banner.",
+    {
+      query: { type: "string", description: "Từ khóa tìm kiếm (nên ưu tiên tiếng Anh chuyên ngành để kết quả đẹp và chính xác, VD: 'industrial hvac cooling tower', 'factory electrical panel')." },
+      limit: { type: "number", description: "Số lượng ảnh trả về (mặc định 6, tối đa 12)." },
+    },
+    ["query"],
+  ),
+  tool(
+    "save_image_from_url",
+    "Tải một ảnh từ URL mạng (https://...) về lưu vào thư viện MongoDB của website (/api/media/...) để không bị lỗi link ngoài.",
+    {
+      url: { type: "string", description: "URL ảnh công khai (http/https)." },
+      folder: { type: "string", enum: ["news", "projects", "banners", "partners", "editor"], description: "Thư mục lưu (mặc định news)." },
+      filename: { type: "string", description: "Tên file gợi ý (tuỳ chọn)." },
+    },
+    ["url"],
+  ),
   tool("ocr_uploaded_image", "Dùng model thị giác DeepSI-V1 (/v1/ocr) đọc chữ/bảng biểu từ ảnh đã upload theo URL.", {
     url: { type: "string", description: "URL ảnh dạng /api/media/..." },
   }, ["url"]),
@@ -1017,18 +1042,182 @@ export async function executeAgentTool(
         return { ok: true, summary: `Đã cập nhật dịch vụ "${updated.title.vi}".`, data: updated };
       }
 
-      /* ── Media & OCR ── */
+      /* ── Media, Web Images & OCR ── */
       case "list_uploaded_media": {
         const { uploads } = await collections();
         const folder = str(args, "folder");
         const limit = num(args, "limit") ?? 40;
         const filter = folder ? { folder } : {};
-        const docs = await uploads
+        const uploadedDocs = await uploads
           .find(filter, { projection: { _id: 0, data: 0 } })
           .sort({ createdAt: -1 })
           .limit(limit)
           .toArray();
-        return { ok: true, summary: `Tìm thấy ${docs.length} file trong thư viện.`, data: docs };
+
+        const staticImages: { url: string; folder: string; filename: string }[] = [];
+        const publicImagesRoot = path.join(process.cwd(), "public", "images");
+        try {
+          const walk = async (dir: string, relDir: string) => {
+            const entries = await fs.readdir(dir, { withFileTypes: true });
+            for (const entry of entries) {
+              const full = path.join(dir, entry.name);
+              const nextRel = relDir ? `${relDir}/${entry.name}` : entry.name;
+              if (entry.isDirectory()) {
+                await walk(full, nextRel);
+              } else if (/\.(jpg|jpeg|png|webp|avif|svg)$/i.test(entry.name)) {
+                const subFolder = relDir.split("/")[0] || "images";
+                if (!folder || subFolder === folder) {
+                  staticImages.push({
+                    url: `/images/${nextRel}`,
+                    folder: subFolder,
+                    filename: entry.name,
+                  });
+                }
+              }
+            }
+          };
+          await walk(publicImagesRoot, "");
+        } catch {
+          // Ignore if public/images unavailable.
+        }
+
+        return {
+          ok: true,
+          summary: `Có ${uploadedDocs.length} file đã upload và ${staticImages.length} ảnh sẵn trên website.`,
+          data: {
+            uploaded: uploadedDocs,
+            staticImages: staticImages.slice(0, limit),
+          },
+        };
+      }
+      case "search_web_images": {
+        const query = str(args, "query");
+        if (!query) return { ok: false, summary: "Thiếu từ khóa tìm ảnh.", data: null };
+        const limit = Math.min(12, Math.max(1, num(args, "limit") ?? 6));
+        const results: { title: string; url: string; thumbnail?: string; source: string; license?: string }[] = [];
+
+        const [ovRes, wmRes] = await Promise.allSettled([
+          fetch(
+            `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=${limit}`,
+            { headers: { "User-Agent": "FansipanGroupBot/1.0" }, signal: AbortSignal.timeout(7000) },
+          ).then((r) => (r.ok ? r.json() : null)),
+          fetch(
+            `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+              `${query} filetype:bitmap`,
+            )}&gsrnamespace=6&gsrlimit=${limit}&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=1200&format=json`,
+            { headers: { "User-Agent": "FansipanGroupBot/1.0" }, signal: AbortSignal.timeout(7000) },
+          ).then((r) => (r.ok ? r.json() : null)),
+        ]);
+
+        if (ovRes.status === "fulfilled" && Array.isArray(ovRes.value?.results)) {
+          for (const item of ovRes.value.results as {
+            title?: string;
+            url?: string;
+            thumbnail?: string;
+            license?: string;
+          }[]) {
+            if (item.url && /^https?:\/\//i.test(item.url)) {
+              results.push({
+                title: item.title || query,
+                url: item.url,
+                thumbnail: item.thumbnail,
+                source: "Openverse",
+                license: item.license,
+              });
+            }
+          }
+        }
+
+        if (wmRes.status === "fulfilled" && wmRes.value?.query?.pages) {
+          const pages = Object.values(wmRes.value.query.pages) as {
+            title?: string;
+            imageinfo?: { url?: string; thumburl?: string; mime?: string }[];
+          }[];
+          for (const p of pages) {
+            const info = p.imageinfo?.[0];
+            if (
+              info?.mime &&
+              /^image\/(jpeg|png|webp)$/i.test(info.mime) &&
+              (info.thumburl || info.url)
+            ) {
+              results.push({
+                title: (p.title || query).replace(/^File:/i, ""),
+                url: (info.thumburl || info.url)!,
+                source: "Wikimedia Commons",
+              });
+            }
+          }
+        }
+
+        const deduped = results.filter(
+          (item, index, arr) => arr.findIndex((x) => x.url === item.url) === index,
+        ).slice(0, limit);
+
+        return {
+          ok: deduped.length > 0,
+          summary: deduped.length
+            ? `Tìm thấy ${deduped.length} ảnh từ internet cho "${query}".`
+            : `Không tìm thấy ảnh phù hợp cho "${query}". Hãy thử từ khóa tiếng Anh ngắn gọn hơn.`,
+          data: deduped,
+        };
+      }
+      case "save_image_from_url": {
+        const rawUrl = str(args, "url");
+        let parsed: URL;
+        try {
+          parsed = new URL(rawUrl);
+        } catch {
+          return { ok: false, summary: "URL ảnh không hợp lệ.", data: null };
+        }
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          return { ok: false, summary: "Chỉ hỗ trợ URL http/https.", data: null };
+        }
+        const host = parsed.hostname.toLowerCase();
+        if (
+          host === "localhost" ||
+          host === "127.0.0.1" ||
+          host === "::1" ||
+          host.startsWith("10.") ||
+          host.startsWith("192.168.") ||
+          /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+          host.endsWith(".local")
+        ) {
+          return { ok: false, summary: "Không cho phép tải từ địa chỉ nội bộ.", data: null };
+        }
+
+        const res = await fetch(parsed.toString(), {
+          headers: { "User-Agent": "FansipanGroupBot/1.0" },
+          signal: AbortSignal.timeout(12_000),
+        });
+        if (!res.ok) {
+          return { ok: false, summary: `Tải ảnh thất bại (HTTP ${res.status}).`, data: null };
+        }
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.startsWith("image/")) {
+          return { ok: false, summary: `URL không phải tệp ảnh (${contentType}).`, data: null };
+        }
+        const arrayBuf = await res.arrayBuffer();
+        const ext =
+          contentType.includes("png")
+            ? ".png"
+            : contentType.includes("webp")
+              ? ".webp"
+              : contentType.includes("avif")
+                ? ".avif"
+                : contentType.includes("svg")
+                  ? ".svg"
+                  : ".jpg";
+        const baseName = str(args, "filename") || path.basename(parsed.pathname, path.extname(parsed.pathname)) || "web-image";
+        const file = new File([arrayBuf], `${baseName}${ext}`, { type: contentType.split(";")[0] });
+        const folderRaw = str(args, "folder");
+        const folder = (["news", "projects", "banners", "partners", "editor"].includes(folderRaw)
+          ? folderRaw
+          : "news") as "news" | "projects" | "banners" | "partners" | "editor";
+        const stored = await savePublicUpload(file, folder, "image");
+        if (!stored.ok) {
+          return { ok: false, summary: `Không lưu được ảnh (${stored.error}).`, data: null };
+        }
+        return { ok: true, summary: `Đã tải và lưu ảnh về thư viện: ${stored.url}`, data: { url: stored.url, sourceUrl: rawUrl } };
       }
       case "ocr_uploaded_image": {
         const url = str(args, "url");
