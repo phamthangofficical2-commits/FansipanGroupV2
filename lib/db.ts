@@ -50,6 +50,43 @@ export interface AnalyticsDayDoc extends AnalyticsDay {
   updatedAt?: string;
 }
 
+export interface AgentToolCallRecord {
+  id: string;
+  name: string;
+  args: unknown;
+  ok: boolean;
+  durationMs: number;
+  summary: string;
+  resultPreview?: unknown;
+}
+
+export interface AgentAttachmentRecord {
+  name: string;
+  kind: "image" | "document" | "spreadsheet" | "text";
+  mimeType: string;
+  size: number;
+  url?: string;
+  extractedText?: string;
+}
+
+export interface AgentMessageRecord {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+  attachments?: AgentAttachmentRecord[];
+  toolCalls?: AgentToolCallRecord[];
+}
+
+export interface AgentSessionDoc {
+  id: string;
+  title: string;
+  model: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: AgentMessageRecord[];
+}
+
 declare global {
   var __fsgMongoPromise: Promise<MongoClient> | undefined;
   var __fsgDbInitPromise: Promise<void> | undefined;
@@ -133,6 +170,8 @@ async function ensureIndexesAndSeed(db: Db) {
     db.collection("analytics_days").createIndex({ date: 1 }, { unique: true }),
     db.collection("uploads").createIndex({ id: 1 }, { unique: true }),
     db.collection("admins").createIndex({ username: 1 }, { unique: true }),
+    db.collection("agent_sessions").createIndex({ id: 1 }, { unique: true }),
+    db.collection("agent_sessions").createIndex({ updatedAt: -1 }),
   ]);
 
   // Idempotent seed from data/*.json only when collections are empty.
@@ -259,6 +298,7 @@ export async function collections() {
     analyticsDays: db.collection<AnalyticsDayDoc>("analytics_days"),
     uploads: db.collection<StoredFileDoc>("uploads"),
     admins: db.collection<AdminUserDoc>("admins"),
+    agentSessions: db.collection<AgentSessionDoc>("agent_sessions"),
   } as const;
 }
 

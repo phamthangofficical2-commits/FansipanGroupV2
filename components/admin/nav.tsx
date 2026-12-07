@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bot,
   BriefcaseBusiness,
   Building2,
   FileCheck2,
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/admin/agent", label: "AGENT DeepSI", icon: Bot },
   { href: "/admin/thong-ke", label: "Thống kê", icon: BarChart3 },
   { href: "/admin/yeu-cau", label: "Yêu cầu báo giá", icon: Inbox },
   { href: "/admin/ung-tuyen", label: "Hồ sơ ứng tuyển", icon: Users },
