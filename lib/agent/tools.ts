@@ -1,6 +1,4 @@
 import "server-only";
-import { promises as fs } from "fs";
-import path from "path";
 import { revalidatePath } from "next/cache";
 import { getAnalyticsSummary } from "@/lib/analytics";
 import {
@@ -43,7 +41,7 @@ import {
 } from "@/lib/content";
 import { collections, getDb } from "@/lib/db";
 import { categorizeText, keywordTags } from "@/lib/import";
-import { deleteCv, savePublicUpload } from "@/lib/storage";
+import { deleteCv, listMediaLibrary, saveImageFromRemoteUrl } from "@/lib/storage";
 import type {
   Article,
   ArticleCategory,
@@ -1044,50 +1042,13 @@ export async function executeAgentTool(
 
       /* ── Media, Web Images & OCR ── */
       case "list_uploaded_media": {
-        const { uploads } = await collections();
-        const folder = str(args, "folder");
+        const folder = str(args, "folder") || undefined;
         const limit = num(args, "limit") ?? 40;
-        const filter = folder ? { folder } : {};
-        const uploadedDocs = await uploads
-          .find(filter, { projection: { _id: 0, data: 0 } })
-          .sort({ createdAt: -1 })
-          .limit(limit)
-          .toArray();
-
-        const staticImages: { url: string; folder: string; filename: string }[] = [];
-        const publicImagesRoot = path.join(process.cwd(), "public", "images");
-        try {
-          const walk = async (dir: string, relDir: string) => {
-            const entries = await fs.readdir(dir, { withFileTypes: true });
-            for (const entry of entries) {
-              const full = path.join(dir, entry.name);
-              const nextRel = relDir ? `${relDir}/${entry.name}` : entry.name;
-              if (entry.isDirectory()) {
-                await walk(full, nextRel);
-              } else if (/\.(jpg|jpeg|png|webp|avif|svg)$/i.test(entry.name)) {
-                const subFolder = relDir.split("/")[0] || "images";
-                if (!folder || subFolder === folder) {
-                  staticImages.push({
-                    url: `/images/${nextRel}`,
-                    folder: subFolder,
-                    filename: entry.name,
-                  });
-                }
-              }
-            }
-          };
-          await walk(publicImagesRoot, "");
-        } catch {
-          // Ignore if public/images unavailable.
-        }
-
+        const { uploaded, staticImages } = await listMediaLibrary(folder, limit);
         return {
           ok: true,
-          summary: `Có ${uploadedDocs.length} file đã upload và ${staticImages.length} ảnh sẵn trên website.`,
-          data: {
-            uploaded: uploadedDocs,
-            staticImages: staticImages.slice(0, limit),
-          },
+          summary: `Có ${uploaded.length} file đã upload và ${staticImages.length} ảnh sẵn trên website.`,
+          data: { uploaded, staticImages },
         };
       }
       case "search_web_images": {
@@ -1163,59 +1124,13 @@ export async function executeAgentTool(
       }
       case "save_image_from_url": {
         const rawUrl = str(args, "url");
-        let parsed: URL;
-        try {
-          parsed = new URL(rawUrl);
-        } catch {
-          return { ok: false, summary: "URL ảnh không hợp lệ.", data: null };
-        }
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          return { ok: false, summary: "Chỉ hỗ trợ URL http/https.", data: null };
-        }
-        const host = parsed.hostname.toLowerCase();
-        if (
-          host === "localhost" ||
-          host === "127.0.0.1" ||
-          host === "::1" ||
-          host.startsWith("10.") ||
-          host.startsWith("192.168.") ||
-          /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
-          host.endsWith(".local")
-        ) {
-          return { ok: false, summary: "Không cho phép tải từ địa chỉ nội bộ.", data: null };
-        }
-
-        const res = await fetch(parsed.toString(), {
-          headers: { "User-Agent": "FansipanGroupBot/1.0" },
-          signal: AbortSignal.timeout(12_000),
-        });
-        if (!res.ok) {
-          return { ok: false, summary: `Tải ảnh thất bại (HTTP ${res.status}).`, data: null };
-        }
-        const contentType = res.headers.get("content-type") || "";
-        if (!contentType.startsWith("image/")) {
-          return { ok: false, summary: `URL không phải tệp ảnh (${contentType}).`, data: null };
-        }
-        const arrayBuf = await res.arrayBuffer();
-        const ext =
-          contentType.includes("png")
-            ? ".png"
-            : contentType.includes("webp")
-              ? ".webp"
-              : contentType.includes("avif")
-                ? ".avif"
-                : contentType.includes("svg")
-                  ? ".svg"
-                  : ".jpg";
-        const baseName = str(args, "filename") || path.basename(parsed.pathname, path.extname(parsed.pathname)) || "web-image";
-        const file = new File([arrayBuf], `${baseName}${ext}`, { type: contentType.split(";")[0] });
         const folderRaw = str(args, "folder");
         const folder = (["news", "projects", "banners", "partners", "editor"].includes(folderRaw)
           ? folderRaw
           : "news") as "news" | "projects" | "banners" | "partners" | "editor";
-        const stored = await savePublicUpload(file, folder, "image");
+        const stored = await saveImageFromRemoteUrl(rawUrl, folder, str(args, "filename") || undefined);
         if (!stored.ok) {
-          return { ok: false, summary: `Không lưu được ảnh (${stored.error}).`, data: null };
+          return { ok: false, summary: stored.error, data: null };
         }
         return { ok: true, summary: `Đã tải và lưu ảnh về thư viện: ${stored.url}`, data: { url: stored.url, sourceUrl: rawUrl } };
       }

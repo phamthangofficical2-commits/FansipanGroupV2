@@ -168,3 +168,141 @@ export async function savePublicUpload(
   void legacyKey;
   return { ok: true, url };
 }
+
+export interface UploadedMediaItem {
+  id: string;
+  folder: string;
+  filename: string;
+  contentType: string;
+  size: number;
+  createdAt: string;
+}
+
+export interface StaticMediaItem {
+  url: string;
+  folder: string;
+  filename: string;
+}
+
+export async function listMediaLibrary(folder?: string, limit = 100): Promise<{
+  uploaded: UploadedMediaItem[];
+  staticImages: StaticMediaItem[];
+}> {
+  const { uploads } = await collections();
+  const filter = folder
+    ? { folder, id: { $not: /^cv:/ } }
+    : { id: { $not: /^cv:/ } };
+  const uploaded = (await uploads
+    .find(filter, { projection: { _id: 0, data: 0 } })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray()) as UploadedMediaItem[];
+
+  const staticImages: StaticMediaItem[] = [];
+  const publicImagesRoot = path.join(process.cwd(), "public", "images");
+  try {
+    const walk = async (dir: string, relDir: string) => {
+      const entries = await fs.readdir(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const full = path.join(dir, entry.name);
+        const nextRel = relDir ? `${relDir}/${entry.name}` : entry.name;
+        if (entry.isDirectory()) {
+          await walk(full, nextRel);
+        } else if (/\.(jpg|jpeg|png|webp|avif|svg)$/i.test(entry.name)) {
+          const subFolder = relDir.split("/")[0] || "images";
+          if (!folder || subFolder === folder) {
+            staticImages.push({
+              url: `/images/${nextRel}`,
+              folder: subFolder,
+              filename: entry.name,
+            });
+          }
+        }
+      }
+    };
+    await walk(publicImagesRoot, "");
+  } catch {
+    // Ignore if public/images unavailable.
+  }
+
+  return { uploaded, staticImages: staticImages.slice(0, limit) };
+}
+
+export async function deletePublicUpload(id: string): Promise<boolean> {
+  if (!id || id.startsWith("cv:")) return false;
+  const { uploads } = await collections();
+  const res = await uploads.deleteOne({ id });
+  if (id.startsWith("/api/media/") || id.startsWith("/uploads/")) {
+    const rel = id.replace(/^\/(api\/media|uploads)\//, "");
+    const parts = rel.split("/").map((p) => path.basename(p)).filter(Boolean);
+    if (parts.length >= 2) {
+      try {
+        await fs.unlink(path.join(publicUploadsDir, ...parts));
+      } catch {
+        // Ignore if file not on disk.
+      }
+    }
+  }
+  return res.deletedCount > 0;
+}
+
+export async function saveImageFromRemoteUrl(
+  rawUrl: string,
+  folder: "banners" | "partners" | "capabilities" | "projects" | "news" | "documents" | "editor" = "news",
+  filenameHint?: string,
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { ok: false, error: "URL ảnh không hợp lệ." };
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return { ok: false, error: "Chỉ hỗ trợ URL http/https." };
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host.startsWith("10.") ||
+    host.startsWith("192.168.") ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+    host.endsWith(".local")
+  ) {
+    return { ok: false, error: "Không cho phép tải từ địa chỉ nội bộ." };
+  }
+
+  const res = await fetch(parsed.toString(), {
+    headers: { "User-Agent": "FansipanGroupBot/1.0" },
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!res.ok) {
+    return { ok: false, error: `Tải ảnh thất bại (HTTP ${res.status}).` };
+  }
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.startsWith("image/")) {
+    return { ok: false, error: `URL không phải tệp ảnh (${contentType}).` };
+  }
+  const arrayBuf = await res.arrayBuffer();
+  const ext =
+    contentType.includes("png")
+      ? ".png"
+      : contentType.includes("webp")
+        ? ".webp"
+        : contentType.includes("avif")
+          ? ".avif"
+          : contentType.includes("svg")
+            ? ".svg"
+            : ".jpg";
+  const baseName =
+    filenameHint || path.basename(parsed.pathname, path.extname(parsed.pathname)) || "web-image";
+  const file = new File([arrayBuf], `${baseName}${ext}`, {
+    type: contentType.split(";")[0],
+  });
+  const stored = await savePublicUpload(file, folder, "image");
+  if (!stored.ok) {
+    return { ok: false, error: `Không lưu được ảnh (${stored.error}).` };
+  }
+  return { ok: true, url: stored.url };
+}
