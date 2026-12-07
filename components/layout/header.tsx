@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Close, LayoutGrid, Menu } from "@/components/ui/icons";
+import { ArrowUpRight, Close, VerticalBars } from "@/components/ui/icons";
 import { Logo } from "@/components/brand/logo";
 import { EditableText } from "@/components/editor/editable-text";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,6 @@ export function Header({
   const headerRef = useRef<HTMLElement>(null);
 
   const home = `/${locale}`;
-  const onPhoto = pathname === home || pathname === `${home}/`;
   const vi = locale === "vi";
 
   useEffect(() => {
@@ -68,7 +67,7 @@ export function Header({
     return pathname === full || pathname.startsWith(`${full}/`);
   };
 
-  // The bar stays short: four main pages, then one icon opens the rest.
+  // Kept core 4 items on the main bar; remaining items live inside the vertical-bars dropdown.
   const links = [
     { label: t.nav.services, path: paths.services, key: "nav.services" },
     { label: t.nav.projects, path: paths.projects, key: "nav.projects" },
@@ -90,77 +89,107 @@ export function Header({
   return (
     <header
       ref={headerRef}
-      className={cn(
-        "absolute inset-x-0 top-0 z-50",
-        // The home banner starts behind the header, so the header has no bar:
-        // a soft wash keeps the logo and links readable on the photograph.
-        // Other pages keep the light bar above their hero. The blur is dropped
-        // while the drawer is open because backdrop-filter would become the
-        // containing block for the fixed drawer.
-        !onPhoto && !menu && "border-b border-line bg-white/92 backdrop-blur",
-      )}
+      className="fixed inset-x-0 top-0 z-50 bg-white shadow-[0_12px_32px_-18px_rgba(17,41,69,0.28)]"
     >
-      {onPhoto ? (
+      <div className="relative flex h-20 w-full items-stretch justify-between overflow-hidden lg:h-[84px]">
+        {/* Left angled wing — light surface preserves original full-colour Logo + Slogan */}
         <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[linear-gradient(to_bottom,rgba(248,250,255,0.96),rgba(248,250,255,0.74)_46%,transparent)]"
-        />
-      ) : null}
-
-      <div className="wrap relative flex h-24 items-center justify-between gap-5">
-        <Link
-          href={home}
-          aria-label={site.company.displayName}
-          className="shrink-0 transition-opacity hover:opacity-80"
+          className="relative z-10 flex shrink-0 items-center bg-sky pl-4 pr-11 sm:pl-6 sm:pr-14 lg:pl-10 lg:pr-16"
+          style={{
+            clipPath: "polygon(0 0, 100% 0, calc(100% - 34px) 100%, 0 100%)",
+          }}
         >
-          <Logo size="md" />
-        </Link>
+          {/* Crisp angled harbour-blue edge */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-brand/15"
+            style={{
+              clipPath: "polygon(calc(100% - 3px) 0, 100% 0, calc(100% - 34px) 100%, calc(100% - 37px) 100%)",
+            }}
+          />
+          <Link
+            href={home}
+            aria-label={site.company.displayName}
+            className="relative z-10 shrink-0 transition-opacity hover:opacity-85"
+          >
+            <Logo size="sm" className="lg:hidden" />
+            <Logo size="md" className="hidden lg:inline-flex" />
+          </Link>
+        </div>
 
+        {/* Center crisp white navigation ribbon */}
         <nav
           aria-label={t.labels.menu}
-          className="hidden items-center gap-6 text-[0.95rem] text-ink lg:flex"
+          className="hidden flex-1 items-center justify-center gap-8 px-4 lg:flex xl:gap-11"
         >
-          {links.map((item) => (
+          {links.map((item) => {
+            const active = isActive(item.path);
+            return (
+              <Link
+                key={item.path}
+                href={`/${locale}${item.path}`}
+                className={cn(
+                  "relative py-2 font-display text-[0.8125rem] font-semibold uppercase tracking-[0.08em] whitespace-nowrap transition-colors",
+                  active ? "text-brand" : "text-ink-soft hover:text-brand",
+                )}
+              >
+                <EditableText k={item.key} defaultText={item.label} as="span" />
+                {active ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-1 -bottom-0.5 h-[2px] bg-brand"
+                  />
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right angled wing — Harbour Navy with VI | EN & 3-vertical-bars dropdown */}
+        <div
+          className="relative z-10 flex shrink-0 items-center gap-4 bg-navy pl-11 pr-4 text-white sm:pl-14 sm:pr-6 lg:gap-5 lg:pl-16 lg:pr-10"
+          style={{
+            clipPath: "polygon(34px 0, 100% 0, 100% 100%, 0 100%)",
+          }}
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-accent/80"
+            style={{
+              clipPath: "polygon(34px 0, 37px 0, 3px 100%, 0 100%)",
+            }}
+          />
+
+          {/* Language switcher (VI | EN) */}
+          <div className="hidden items-center gap-2.5 text-[0.78rem] font-medium tracking-[0.06em] sm:flex">
             <Link
-              key={item.path}
-              href={`/${locale}${item.path}`}
+              href={switchLocalePath(pathname, "vi")}
+              hrefLang="vi"
+              aria-current={locale === "vi" ? "true" : undefined}
               className={cn(
-                "whitespace-nowrap transition-opacity hover:opacity-60",
-                isActive(item.path) && "underline decoration-1 underline-offset-[6px]",
+                "uppercase transition-colors",
+                locale === "vi" ? "font-semibold text-white" : "text-white/55 hover:text-white",
               )}
             >
-              <EditableText k={item.key} defaultText={item.label} as="span" />
+              VI
             </Link>
-          ))}
-
-          <span aria-hidden className="h-4 w-px bg-line" />
-
-          <div className="flex items-center gap-2 text-[0.8125rem]">
-            {(["vi", "en"] as const).map((code) => (
-              <Link
-                key={code}
-                href={switchLocalePath(pathname, code)}
-                hrefLang={code}
-                className={cn(
-                  "uppercase transition-opacity hover:opacity-60",
-                  locale === code
-                    ? "underline decoration-1 underline-offset-[5px]"
-                    : "opacity-55",
-                )}
-                aria-current={locale === code ? "true" : undefined}
-              >
-                {code}
-              </Link>
-            ))}
+            <span aria-hidden className="text-white/30">
+              |
+            </span>
+            <Link
+              href={switchLocalePath(pathname, "en")}
+              hrefLang="en"
+              aria-current={locale === "en" ? "true" : undefined}
+              className={cn(
+                "uppercase transition-colors",
+                locale === "en" ? "font-semibold text-white" : "text-white/55 hover:text-white",
+              )}
+            >
+              EN
+            </Link>
           </div>
 
-          <Link
-            href={`/${locale}${paths.contact}#quote`}
-            className="btn btn-primary btn-sm"
-          >
-            <EditableText k="nav.quote" defaultText={t.actions.quote} as="span" />
-          </Link>
-
+          {/* Desktop 3-vertical-bars dropdown toggle */}
           <button
             type="button"
             onClick={() => setExpanded((open) => !open)}
@@ -168,46 +197,45 @@ export function Header({
             aria-expanded={expanded}
             aria-controls="site-menu-panel"
             className={cn(
-              "inline-flex size-11 items-center justify-center border transition-colors",
+              "hidden size-10 items-center justify-center transition-colors lg:inline-flex",
               expanded
-                ? "border-ink bg-ink text-white hover:bg-navy"
-                : "border-line bg-white/70 text-ink hover:border-ink hover:bg-white",
+                ? "bg-accent text-ink"
+                : "text-white hover:bg-white/10 hover:text-accent",
             )}
           >
             {expanded ? (
-              <Close className="size-5" strokeWidth={1.6} />
+              <Close className="size-5" strokeWidth={1.8} />
             ) : (
-              <LayoutGrid className="size-5" strokeWidth={1.6} />
+              <VerticalBars className="size-5" strokeWidth={1.8} />
             )}
           </button>
-        </nav>
 
-        <button
-          type="button"
-          onClick={() => setMenu(true)}
-          aria-label={t.labels.menu}
-          aria-expanded={menu}
-          className="inline-flex size-11 items-center justify-center text-ink lg:hidden"
-        >
-          <Menu className="size-6" strokeWidth={1.6} />
-        </button>
+          {/* Mobile 3-vertical-bars drawer toggle */}
+          <button
+            type="button"
+            onClick={() => setMenu(true)}
+            aria-label={t.labels.menu}
+            aria-expanded={menu}
+            className="inline-flex size-10 items-center justify-center text-white transition-colors hover:text-accent lg:hidden"
+          >
+            <VerticalBars className="size-5" strokeWidth={1.8} />
+          </button>
+        </div>
       </div>
 
       {expanded ? (
         <>
-          {/* Inside the banner: dim the photo, then float the full list over it
-              instead of stacking another full-width section under the bar. */}
           <div
             aria-hidden
             onClick={() => setExpanded(false)}
-            className="fixed inset-0 -z-10 hidden bg-navy/35 lg:block"
+            className="fixed inset-0 top-20 -z-10 hidden bg-navy/35 lg:top-[84px] lg:block"
           />
           <div
             id="site-menu-panel"
             className="absolute inset-x-0 top-full hidden lg:block"
           >
             <div className="wrap pt-2">
-              <div className="max-h-[calc(100svh-8.5rem)] overflow-y-auto border border-line bg-white shadow-[0_44px_90px_-54px_rgba(6,15,40,0.75)]">
+              <div className="max-h-[calc(100svh-7.5rem)] overflow-y-auto border border-line bg-white shadow-[0_44px_90px_-54px_rgba(6,15,40,0.75)]">
                 <div className="grid gap-10 px-8 py-8 lg:grid-cols-12">
                   <nav aria-label={t.labels.menu} className="lg:col-span-7">
                     <p className="num text-[0.62rem] uppercase tracking-[0.18em] text-muted">
@@ -308,9 +336,9 @@ export function Header({
 
       {menu ? (
         <div className="fixed inset-0 z-[70] flex flex-col bg-cloud text-ink">
-          <div className="wrap flex h-24 shrink-0 items-center justify-between border-b border-line">
+          <div className="wrap flex h-20 shrink-0 items-center justify-between border-b border-line">
             <Link href={home} aria-label={site.company.displayName}>
-              <Logo size="md" />
+              <Logo size="sm" />
             </Link>
             <button
               type="button"

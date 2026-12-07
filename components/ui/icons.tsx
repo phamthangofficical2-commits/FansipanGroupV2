@@ -136,6 +136,16 @@ export function Menu(props: IconProps) {
   );
 }
 
+export function VerticalBars(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M6.5 4.5v15" />
+      <path d="M12 4.5v15" />
+      <path d="M17.5 4.5v15" />
+    </svg>
+  );
+}
+
 export function Close(props: IconProps) {
   return (
     <svg {...base(props)}>
